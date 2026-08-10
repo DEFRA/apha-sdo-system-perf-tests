@@ -1,4 +1,4 @@
-# cdp-perf-test-suite-template
+# apha-sdo-system-perf-tests
 
 A JMeter based test runner for the CDP Platform.
 
