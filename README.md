@@ -81,16 +81,6 @@ This is the service under test, which must expose a `/health` endpoint and liste
 docker compose up --build
 ```
 
-### 404 Troubleshooting on CDP
-
-If you get `404` in CDP, connectivity is usually working, but the route is wrong for the target service.
-
-Check:
-
-1. `SERVICE_ENDPOINT` points to the intended deployed service hostname.
-2. `SERVICE_PATH` matches an endpoint that returns `200` (for example `/health`).
-3. The latest image has been published from `main` before re-running in Portal.
-
 ## Local Testing with LocalStack
 
 ### Build a new Docker image
