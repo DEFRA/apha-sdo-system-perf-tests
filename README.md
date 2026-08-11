@@ -15,6 +15,15 @@ A successful build results in a Docker container that is capable of running your
 The performance test suites are designed to be run from the CDP Portal.
 The CDP Platform runs test suites in much the same way it runs any other service, it takes a docker image and runs it as an ECS task, automatically provisioning infrastructure as required.
 
+### CDP Runtime Configuration
+
+Before running the suite, replace `apha-sdo-system` with the name/url of the service to test if it differs. `ENVIRONMENT` is set to the name of the environment the test is running in.
+
+* `SERVICE_ENDPOINT`: deployed hostname of the service under test (defaults to `apha-sdo-system.<ENVIRONMENT>.cdp-int.defra.cloud`)
+* `SERVICE_PORT`: target port (defaults to `443`)
+* `SERVICE_URL_SCHEME`: request scheme (defaults to `https`)
+* `SERVICE_PATH`: request path to test (defaults to `/health`)
+
 ## Local Testing with Docker Compose
 
 You can run the entire performance test stack locally using Docker Compose, including LocalStack, Redis, and the target service. This is useful for development, integration testing, or verifying your test scripts **before committing to `main`**, which will trigger GitHub Actions to build and publish the Docker image.
@@ -44,17 +53,17 @@ This brings up:
 
 Once all services are healthy, your performance tests will automatically start.
 
+By default, the JMeter scenario now calls `/health`. Override this with `SERVICE_PATH` if your service should be tested on a different route.
+
 ---
 
-### Replace `service-name` in Compose File
+### Service Image in Compose File
 
-In the `docker-compose.yml`, make sure to replace:
+The local compose service image is set to:
 
 ```yaml
-image: defradigital/service-name:${SERVICE_VERSION:-latest}
+image: defradigital/apha-sdo-system:${SERVICE_VERSION:-latest}
 ```
-
-with the actual name of your service’s image.
 
 This is the service under test, which must expose a `/health` endpoint and listen on port `3000`.
 
@@ -71,6 +80,16 @@ This is the service under test, which must expose a `/health` endpoint and liste
 ```bash
 docker compose up --build
 ```
+
+### 404 Troubleshooting on CDP
+
+If you get `404` in CDP, connectivity is usually working, but the route is wrong for the target service.
+
+Check:
+
+1. `SERVICE_ENDPOINT` points to the intended deployed service hostname.
+2. `SERVICE_PATH` matches an endpoint that returns `200` (for example `/health`).
+3. The latest image has been published from `main` before re-running in Portal.
 
 ## Local Testing with LocalStack
 
